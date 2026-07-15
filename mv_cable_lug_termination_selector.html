@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MV Cable Termination & Lug Selector</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel2: #1f2937;
+      --card: #ffffff;
+      --muted: #64748b;
+      --text: #0f172a;
+      --primary: #2563eb;
+      --primary2: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+      --bad: #dc2626;
+      --line: #e5e7eb;
+      --soft: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      color: white;
+      padding: 28px 22px 18px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 38px);
+      letter-spacing: -0.03em;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      line-height: 1.5;
+      max-width: 920px;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 22px 28px;
+      display: grid;
+      grid-template-columns: minmax(330px, 430px) 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.25);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .panel-title {
+      padding: 16px 18px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 5px 9px;
+      background: #e0ecff;
+      color: #1d4ed8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .form {
+      padding: 16px 18px 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      background: white;
+      font-size: 14px;
+      color: #0f172a;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--primary2); }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .result {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .summary-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .summary-top h3 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .status {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status.ok { background: #dcfce7; color: #166534; }
+    .status.warn { background: #fef3c7; color: #92400e; }
+    .status.bad { background: #fee2e2; color: #991b1b; }
+
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 850px) {
+      .kpi { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi div {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .kpi strong {
+      font-size: 14px;
+      color: #111827;
+    }
+
+    .section {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .section h3 {
+      margin: 0;
+      padding: 13px 15px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+      font-size: 16px;
+    }
+
+    .section-body { padding: 14px 15px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.55;
+    }
+
+    li { margin: 4px 0; }
+
+    .pill-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .warnbox, .okbox, .badbox {
+      border-radius: 14px;
+      padding: 12px 13px;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+
+    .warnbox { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+    .okbox { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+    .badbox { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+
+    .footer-note {
+      color: #cbd5e1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 22px 30px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .mini-title {
+      font-weight: 800;
+      color: #111827;
+      margin: 0 0 6px;
+    }
+
+    .copy {
+      background: #111827;
+      color: white;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .copy:hover { background: #000; }
+
+    .diagram {
+      display: grid;
+      grid-template-columns: 1fr 80px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .device {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+    }
+
+    .arrow {
+      height: 8px;
+      background: linear-gradient(90deg, #2563eb, #1d4ed8);
+      position: relative;
+      border-radius: 999px;
+    }
+
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -6px;
+      border-left: 14px solid #1d4ed8;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MV Cable Lug & Termination Kit Selector</h1>
+    <p>
+      Công cụ chọn sơ bộ đầu cosse và bộ đầu cáp trung thế theo logic thực tế:
+      chọn cáp trước → xác định lõi, vật liệu ruột dẫn, tiết diện, cấp điện áp, môi trường lắp đặt, loại thiết bị đấu nối → xuất khuyến nghị vật tư và checklist kỹ thuật.
+    </p>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Thông số đầu vào</h2>
+        <span class="badge">⚙️ Engineering mode</span>
+      </div>
+
+      <div class="form">
+        <div class="field">
+          <label for="scenario">Trường hợp đấu nối</label>
+          <select id="scenario">
+            <option value="switchgear_to_transformer">Tủ trung thế → Máy biến áp</option>
+            <option value="pole_to_switchgear">Cột / điểm đấu ngoài trời → Tủ trung thế</option>
+            <option value="transformer_to_switchgear">Máy biến áp → Tủ trung thế</option>
+            <option value="rmU_loop">RMU / tủ vòng → RMU / tủ vòng</option>
+            <option value="custom">Khác / kiểm tra độc lập</option>
+          </select>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="voltage">Cấp điện áp hệ thống</label>
+            <select id="voltage">
+              <option value="12">12 kV class</option>
+              <option value="24" selected>24 kV class</option>
+              <option value="36">36 kV class</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cableType">Loại cáp</label>
+            <select id="cableType">
+              <option value="1C">1C - Single core</option>
+              <option value="3C" selected>3C - Three core</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="conductor">Vật liệu ruột dẫn</label>
+            <select id="conductor">
+              <option value="Cu" selected>Đồng - Cu</option>
+              <option value="Al">Nhôm - Al</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="section">Tiết diện ruột dẫn</label>
+            <select id="section">
+              <option>35</option>
+              <option>50</option>
+              <option>70</option>
+              <option>95</option>
+              <option>120</option>
+              <option>150</option>
+              <option>185</option>
+              <option selected>240</option>
+              <option>300</option>
+              <option>400</option>
+              <option>500</option>
+              <option>630</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="insulation">Cách điện cáp</label>
+            <select id="insulation">
+              <option value="XLPE" selected>XLPE</option>
+              <option value="EPR">EPR</option>
+              <option value="PILC">PILC / giấy dầu cũ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="screen">Màn chắn / giáp</label>
+            <select id="screen">
+              <option value="CuTape" selected>Màn đồng / băng đồng</option>
+              <option value="CuWire">Màn dây đồng</option>
+              <option value="SWA">Giáp thép / SWA</option>
+              <option value="AlTape">Màn nhôm</option>
+              <option value="Unknown">Chưa rõ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="endA">Đầu A</label>
+            <select id="endA">
+              <option value="indoor_switchgear" selected>Tủ trung thế indoor</option>
+              <option value="outdoor_pole">Cột / đầu nối ngoài trời</option>
+              <option value="transformer_cable_box">Cable box máy biến áp</option>
+              <option value="rmu_elbow">RMU elbow / separable connector</option>
+              <option value="busbar">Thanh cái / busbar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="endB">Đầu B</label>
+            <select id="endB">
+              <option value="transformer_cable_box" selected>Cable box máy biến áp</option>
+              <option value="indoor_switchgear">Tủ trung thế indoor</option>
+              <option value="outdoor_pole">Cột / đầu nối ngoài trời</option>
+              <option value="rmu_elbow">RMU elbow / separable connector</option>
+              <option value="busbar">Thanh cái / busbar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="lugHole">Lỗ bắt bulông đầu cosse</label>
+            <select id="lugHole">
+              <option value="M10">M10</option>
+              <option value="M12" selected>M12</option>
+              <option value="M16">M16</option>
+              <option value="Unknown">Chưa rõ - cần kiểm tra thiết bị</option>
+            </select>
+            <div class="hint">Phụ thuộc bushing, terminal pad, busbar hoặc đầu cực MBA/RMU.</div>
+          </div>
+
+          <div class="field">
+            <label for="lugType">Kiểu cosse</label>
+            <select id="lugType">
+              <option value="compression" selected>Compression lug - ép thủy lực</option>
+              <option value="mechanical">Mechanical shear bolt lug</option>
+              <option value="biMetal">Bi-metal lug - Cu/Al</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="terminationTech">Công nghệ đầu cáp</label>
+            <select id="terminationTech">
+              <option value="heat" selected>Heat shrink</option>
+              <option value="cold">Cold shrink</option>
+              <option value="preMolded">Pre-molded / plug-in</option>
+              <option value="auto">Auto recommend</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="environment">Mức môi trường</label>
+            <select id="environment">
+              <option value="normal" selected>Bình thường</option>
+              <option value="humid">Ẩm / bụi / nhà máy</option>
+              <option value="coastal">Ven biển / ăn mòn</option>
+              <option value="polluted">Ô nhiễm nặng / ngoài trời lâu dài</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="qty">Số tuyến cáp giống nhau</label>
+          <input id="qty" type="number" min="1" value="1" />
+          <div class="hint">Ví dụ 1 tuyến 3 pha. Với cáp 1C, một tuyến thường dùng 3 sợi 1C.</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" onclick="calculate()">Chọn vật tư</button>
+          <button class="btn-secondary" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Kết quả chọn sơ bộ</h2>
+        <span class="badge">📋 Lug + termination kit</span>
+      </div>
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <div class="footer-note">
+    Ghi chú: Công cụ này dùng để chọn sơ bộ và kiểm tra logic vật tư. Khi phát hành mua hàng/thi công phải đối chiếu catalogue hãng cáp, catalogue termination kit, kích thước bushing/terminal pad thực tế, tiêu chuẩn dự án và yêu cầu của điện lực/khách hàng.
+  </div>
+
+<script>
+const deviceNames = {
+  indoor_switchgear: "Tủ trung thế indoor",
+  outdoor_pole: "Cột / điểm đấu ngoài trời",
+  transformer_cable_box: "Cable box máy biến áp",
+  rmu_elbow: "RMU elbow / separable connector",
+  busbar: "Thanh cái / busbar"
+};
+
+const scenarioNames = {
+  switchgear_to_transformer: "Tủ trung thế → Máy biến áp",
+  pole_to_switchgear: "Cột / điểm đấu ngoài trời → Tủ trung thế",
+  transformer_to_switchgear: "Máy biến áp → Tủ trung thế",
+  rmU_loop: "RMU / tủ vòng → RMU / tủ vòng",
+  custom: "Khác / kiểm tra độc lập"
+};
+
+function val(id) {
+  return document.getElementById(id).value;
+}
+
+function isOutdoor(device) {
+  return device === "outdoor_pole";
+}
+
+function isRMU(device) {
+  return device === "rmu_elbow";
+}
+
+function terminationEnvironment(device) {
+  return isOutdoor(device) ? "Outdoor" : "Indoor";
+}
+
+function recommendTech(device, env, selected) {
+  if (selected !== "auto") {
+    if (selected === "heat") return "Heat shrink";
+    if (selected === "cold") return "Cold shrink";
+    if (selected === "preMolded") return "Pre-molded / plug-in";
+  }
+  if (isRMU(device)) return "Pre-molded / plug-in separable connector";
+  if (isOutdoor(device) || env === "coastal" || env === "polluted") return "Cold shrink ưu tiên; heat shrink vẫn dùng được nếu đúng hãng và đúng creepage";
+  if (env === "humid") return "Cold shrink hoặc heat shrink loại industrial";
+  return "Heat shrink hoặc cold shrink";
+}
+
+function lugMaterial(conductor, lugType) {
+  if (lugType === "mechanical") return "Mechanical shear bolt lug đúng dải tiết diện, phù hợp Cu/Al theo catalogue";
+  if (lugType === "biMetal") return "Bi-metal lug Cu/Al";
+  if (conductor === "Cu") return "Copper compression lug";
+  return "Aluminium compression lug hoặc bi-metal nếu đấu lên thanh cái đồng";
+}
+
+function crimpNote(conductor, section, lugType) {
+  if (lugType === "mechanical") return "Không cần ép cosse; siết shear bolt theo lực/điểm gãy của hãng.";
+  return `Ép bằng khuôn đúng vật liệu ${conductor}, đúng tiết diện ${section} mm²; kiểm tra mã khuôn, số lần ép, vị trí ép và kéo thử nếu yêu cầu.`;
+}
+
+function kitCoreText(cableType, endDevice) {
+  if (isRMU(endDevice)) {
+    return cableType === "1C"
+      ? "Bộ separable connector 1C, 3 cái/tuyến 3 pha"
+      : "Bộ separable connector cho 3 pha; kiểm tra tương thích 3C breakout nếu dùng cáp 3C";
+  }
+  return cableType === "1C"
+    ? "Terminal kit 1C, dùng 3 bộ/tuyến 3 pha"
+    : "Terminal kit 3C, dùng 1 bộ/tuyến 3 pha";
+}
+
+function kitQty(cableType, qty, endDevice) {
+  if (isRMU(endDevice)) {
+    return cableType === "1C" ? 3 * qty : 3 * qty;
+  }
+  return cableType === "1C" ? 3 * qty : 1 * qty;
+}
+
+function lugQty(cableType, qty) {
+  return cableType === "1C" ? 3 * qty : 3 * qty;
+}
+
+function buildEndRecommendation(endLabel, device, data) {
+  const envType = terminationEnvironment(device);
+  const tech = recommendTech(device, data.environment, data.terminationTech);
+  const kit = kitCoreText(data.cableType, device);
+  const kitNumber = kitQty(data.cableType, data.qty, device);
+  const lugNumber = lugQty(data.cableType, data.qty);
+  const lug = isRMU(device) ? "Không dùng cosse thường nếu RMU dùng elbow/separable connector; dùng cable connector/contact pin theo hãng RMU." : lugMaterial(data.conductor, data.lugType);
+  const hole = isRMU(device) ? "Theo interface RMU: 250A/400A/630A, type A/B/C; không chọn theo M10/M12/M16." : data.lugHole;
+
+  return {
+    endLabel,
+    deviceName: deviceNames[device],
+    envType,
+    tech,
+    kit,
+    kitNumber,
+    lug,
+    lugNumber,
+    hole
+  };
+}
+
+function evaluate(data, recA, recB) {
+  const warnings = [];
+  const critical = [];
+  const good = [];
+
+  good.push("Đúng logic: phải chọn loại cáp trước, sau đó mới chọn termination kit và đầu cosse.");
+  good.push("Termination kit phải khớp: cấp điện áp, 1C/3C, tiết diện, đường kính cách điện, đường kính vỏ ngoài và loại màn chắn.");
+
+  if (data.insulation === "PILC") {
+    critical.push("Cáp PILC/giấy dầu cũ không nên chọn kit XLPE thông thường. Cần kit chuyển tiếp hoặc phương án chuyên dụng theo hãng.");
+  }
+
+  if (data.screen === "Unknown") {
+    warnings.push("Chưa rõ loại màn chắn/giáp cáp. Đây là dữ liệu bắt buộc để chọn phụ kiện nối đất, constant force spring, earth braid và breakout.");
+  }
+
+  if (data.conductor === "Al" && data.lugType === "compression") {
+    warnings.push("Cáp nhôm đấu lên thanh cái đồng/MBA thường cần kiểm tra yêu cầu bi-metal lug hoặc xử lý chống ăn mòn điện hóa.");
+  }
+
+  if (data.lugHole === "Unknown" && !isRMU(data.endA) && !isRMU(data.endB)) {
+    warnings.push("Chưa xác định lỗ bulông đầu cực. Không được đặt cosse khi chưa biết M10/M12/M16 hoặc kích thước palm.");
+  }
+
+  if (data.cableType === "3C" && (isRMU(data.endA) || isRMU(data.endB))) {
+    warnings.push("Cáp 3C đấu vào RMU elbow cần kiểm tra không gian tách pha, bending radius và phụ kiện breakout. Nhiều RMU ưu tiên cáp 1C.");
+  }
+
+  if ((isOutdoor(data.endA) || isOutdoor(data.endB)) && data.terminationTech === "heat" && (data.environment === "coastal" || data.environment === "polluted")) {
+    warnings.push("Ngoài trời/ven biển/ô nhiễm nặng: nên ưu tiên cold shrink hoặc kit outdoor có creepage distance cao, chống tracking tốt.");
+  }
+
+  if (data.voltage === "36" && data.section >= 400) {
+    warnings.push("Cấp 36 kV với tiết diện lớn cần kiểm tra không gian đầu cáp trong tủ/MBA, bán kính uốn và khoảng cách pha-đất.");
+  }
+
+  if (data.scenario === "pole_to_switchgear" && !isOutdoor(data.endA) && !isOutdoor(data.endB)) {
+    warnings.push("Trường hợp cột/điểm đấu ngoài trời → tủ trung thế thường phải có ít nhất một đầu outdoor.");
+  }
+
+  if (data.scenario === "switchgear_to_transformer" && (isOutdoor(data.endA) || isOutdoor(data.endB))) {
+    warnings.push("Tủ trung thế → MBA thường là indoor/cable box. Nếu có đầu outdoor, cần xác nhận tuyến đi ra cột hoặc MBA ngoài trời không có cable box kín.");
+  }
+
+  if (isRMU(data.endA) || isRMU(data.endB)) {
+    good.push("Với RMU elbow/separable connector, thông số quan trọng là interface type, dòng định mức 250A/400A/630A, screen type và hãng RMU.");
+  }
+
+  let status = "ok";
+  if (warnings.length > 0) status = "warn";
+  if (critical.length > 0) status = "bad";
+
+  return { warnings, critical, good, status };
+}
+
+function statusText(status) {
+  if (status === "ok") return "Có thể dùng để đặt hàng sơ bộ";
+  if (status === "warn") return "Cần xác nhận thêm trước khi đặt hàng";
+  return "Không nên đặt hàng - cần kiểm tra lại";
+}
+
+function statusClass(status) {
+  return status;
+}
+
+function bomRows(data, recA, recB) {
+  const common = `${data.voltage} kV class, ${data.insulation}, ${data.conductor} ${data.section} mm², cable ${data.cableType}`;
+  const rows = [];
+
+  rows.push({
+    item: `Termination kit - ${recA.endLabel}`,
+    spec: `${recA.envType}, ${recA.kit}, ${recA.tech}, ${common}`,
+    qty: `${recA.kitNumber} bộ`,
+    note: `Lắp tại ${recA.deviceName}`
+  });
+
+  rows.push({
+    item: `Termination kit - ${recB.endLabel}`,
+    spec: `${recB.envType}, ${recB.kit}, ${recB.tech}, ${common}`,
+    qty: `${recB.kitNumber} bộ`,
+    note: `Lắp tại ${recB.deviceName}`
+  });
+
+  if (isRMU(data.endA) && isRMU(data.endB)) {
+    rows.push({
+      item: "Connector/contact cho RMU",
+      spec: "Separable connector/contact pin theo hãng RMU, interface A/B/C và dòng định mức",
+      qty: `${6 * data.qty} cái`,
+      note: "Hai đầu đều là RMU, không dùng cosse palm thông thường"
+    });
+  } else {
+    if (!isRMU(data.endA)) {
+      rows.push({
+        item: `Đầu cosse - ${recA.endLabel}`,
+        spec: `${recA.lug}, ${data.section} mm², lỗ ${recA.hole}, palm phù hợp terminal pad`,
+        qty: `${recA.lugNumber} cái`,
+        note: crimpNote(data.conductor, data.section, data.lugType)
+      });
+    } else {
+      rows.push({
+        item: `Connector RMU - ${recA.endLabel}`,
+        spec: recA.lug,
+        qty: `${3 * data.qty} cái`,
+        note: "Kiểm tra interface và dòng định mức"
+      });
+    }
+
+    if (!isRMU(data.endB)) {
+      rows.push({
+        item: `Đầu cosse - ${recB.endLabel}`,
+        spec: `${recB.lug}, ${data.section} mm², lỗ ${recB.hole}, palm phù hợp terminal pad`,
+        qty: `${recB.lugNumber} cái`,
+        note: crimpNote(data.conductor, data.section, data.lugType)
+      });
+    } else {
+      rows.push({
+        item: `Connector RMU - ${recB.endLabel}`,
+        spec: recB.lug,
+        qty: `${3 * data.qty} cái`,
+        note: "Kiểm tra interface và dòng định mức"
+      });
+    }
+  }
+
+  rows.push({
+    item: "Phụ kiện nối đất màn chắn",
+    spec: `Earth braid/spring/clamp phù hợp ${data.screen}`,
+    qty: "Theo kit",
+    note: "Kiểm tra nối đất 1 đầu/2 đầu theo thiết kế chống dòng vòng màn cáp"
+  });
+
+  rows.push({
+    item: "Nhãn pha + nhãn cáp + vật tư phụ",
+    spec: "L1/L2/L3, heat shrink marker, cleaning tissue, sealing mastic, stress control",
+    qty: "Theo tuyến",
+    note: "Không bỏ qua vật tư vệ sinh và kiểm soát ứng suất điện trường"
+  });
+
+  return rows;
+}
+
+function checklist(data) {
+  const list = [
+    "Xác nhận mã cáp thực tế: Uo/U, số lõi, tiết diện, đường kính cách điện, đường kính vỏ ngoài.",
+    "Xác nhận catalogue termination kit có dải tiết diện và đường kính phù hợp, không chỉ nhìn mỗi mm².",
+    "Kiểm tra indoor/outdoor: đầu ngoài trời phải có rain shed, creepage distance và khả năng chống tracking.",
+    "Kiểm tra loại ruột dẫn Cu/Al để chọn đúng vật liệu cosse hoặc bi-metal lug.",
+    "Kiểm tra lỗ bắt bulông M10/M12/M16, chiều rộng palm, khoảng cách pha-pha, pha-đất trong tủ/MBA.",
+    "Kiểm tra bán kính uốn cáp khi vào tủ, đặc biệt với 1C tiết diện lớn hoặc 3C giáp thép.",
+    "Kiểm tra yêu cầu nối đất màn chắn: single-point bonding, both-end bonding hoặc cross-bonding nếu tuyến dài.",
+    "Kiểm tra lực siết bulông, long đen vênh, mỡ chống oxy hóa cho đầu nhôm/bi-metal nếu cần.",
+    "Kiểm tra thử nghiệm sau lắp: insulation resistance, VLF/withstand test, sheath test nếu dự án yêu cầu.",
+    "Chụp ảnh từng bước thi công đầu cáp để phục vụ QA/QC và truy trách nhiệm nếu sự cố."
+  ];
+
+  if (isRMU(data.endA) || isRMU(data.endB)) {
+    list.unshift("Với RMU: xác nhận interface type A/B/C, dòng định mức connector, hãng RMU, loại bushing và yêu cầu deadbreak/loadbreak.");
+  }
+
+  return list;
+}
+
+function procurementText(data, recA, recB) {
+  return `Đề nghị chào giá vật tư đầu cáp trung thế cho ${data.qty} tuyến ${scenarioNames[data.scenario]}:
+- Cáp: ${data.voltage} kV class, ${data.cableType}, ${data.conductor} ${data.section} mm², cách điện ${data.insulation}, màn chắn/giáp: ${data.screen}.
+- Đầu A: ${recA.deviceName}; yêu cầu ${recA.envType}; ${recA.kit}; công nghệ: ${recA.tech}.
+- Đầu B: ${recB.deviceName}; yêu cầu ${recB.envType}; ${recB.kit}; công nghệ: ${recB.tech}.
+- Đầu cosse/connector: ${data.lugType}; lỗ bắt bulông ${data.lugHole}; vật liệu phù hợp ruột dẫn ${data.conductor}; nếu đấu nhôm lên đồng vui lòng đề xuất bi-metal lug.
+- Nhà cung cấp phải gửi catalogue, dải tiết diện, dải đường kính cách điện/vỏ ngoài, hướng dẫn lắp đặt, mã khuôn ép hoặc lực siết shear bolt.`;
+}
+
+function calculate() {
+  const data = {
+    scenario: val("scenario"),
+    voltage: val("voltage"),
+    cableType: val("cableType"),
+    conductor: val("conductor"),
+    section: Number(val("section")),
+    insulation: val("insulation"),
+    screen: val("screen"),
+    endA: val("endA"),
+    endB: val("endB"),
+    lugHole: val("lugHole"),
+    lugType: val("lugType"),
+    terminationTech: val("terminationTech"),
+    environment: val("environment"),
+    qty: Math.max(1, Number(val("qty") || 1))
+  };
+
+  const recA = buildEndRecommendation("Đầu A", data.endA, data);
+  const recB = buildEndRecommendation("Đầu B", data.endB, data);
+  const evals = evaluate(data, recA, recB);
+  const rows = bomRows(data, recA, recB);
+  const checks = checklist(data);
+  const text = procurementText(data, recA, recB);
+
+  const result = document.getElementById("result");
+  result.innerHTML = `
+    <div class="summary-card">
+      <div class="summary-top">
+        <div>
+          <h3>${scenarioNames[data.scenario]}</h3>
+          <div class="small">Tuyến cáp ${data.voltage} kV class · ${data.cableType} · ${data.conductor} ${data.section} mm² · ${data.insulation}</div>
+        </div>
+        <span class="status ${statusClass(evals.status)}">${statusText(evals.status)}</span>
+      </div>
+
+      <div class="diagram">
+        <div class="device">${deviceNames[data.endA]}</div>
+        <div class="arrow"></div>
+        <div class="device">${deviceNames[data.endB]}</div>
+      </div>
+
+      <div class="kpi">
+        <div><span>Loại cáp</span><strong>${data.cableType}</strong></div>
+        <div><span>Kit chính</span><strong>${data.cableType === "1C" ? "Terminal kit 1C" : "Terminal kit 3C"}</strong></div>
+        <div><span>Cosse/connector</span><strong>${data.lugType}</strong></div>
+        <div><span>Số tuyến</span><strong>${data.qty}</strong></div>
+      </div>
+    </div>
+
+    ${evals.critical.length ? `
+      <div class="badbox">
+        <div class="mini-title">Lỗi nghiêm trọng</div>
+        <ul>${evals.critical.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>` : ""}
+
+    ${evals.warnings.length ? `
+      <div class="warnbox">
+        <div class="mini-title">Cảnh báo cần xác nhận</div>
+        <ul>${evals.warnings.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>` : ""}
+
+    <div class="okbox">
+      <div class="mini-title">Nhận định kỹ thuật</div>
+      <ul>${evals.good.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+
+    <div class="section">
+      <h3>Bảng vật tư khuyến nghị</h3>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Quy cách sơ bộ</th>
+              <th>Khối lượng</th>
+              <th>Ghi chú kiểm tra</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${r.item}</strong></td>
+                <td>${r.spec}</td>
+                <td>${r.qty}</td>
+                <td>${r.note}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Thông số bắt buộc phải chốt trước khi mua hàng</h3>
+      <div class="section-body">
+        <div class="pill-list">
+          <span class="pill">Uo/U & Um</span>
+          <span class="pill">1C hoặc 3C</span>
+          <span class="pill">Cu/Al</span>
+          <span class="pill">mm²</span>
+          <span class="pill">Đường kính cách điện</span>
+          <span class="pill">Đường kính vỏ ngoài</span>
+          <span class="pill">Indoor/Outdoor</span>
+          <span class="pill">M10/M12/M16</span>
+          <span class="pill">RMU interface</span>
+          <span class="pill">Catalogue hãng</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Checklist QA/QC thi công đầu cáp</h3>
+      <div class="section-body">
+        <ul>${checks.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Text gửi NCC để hỏi báo giá</h3>
+      <div class="section-body">
+        <pre id="procText" style="white-space:pre-wrap; margin:0; font-family:Arial, Helvetica, sans-serif; line-height:1.5;">${text}</pre>
+        <span class="copy" onclick="copyProcurement()">Copy nội dung</span>
+      </div>
+    </div>
+  `;
+}
+
+function copyProcurement() {
+  const text = document.getElementById("procText").innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    alert("Đã copy nội dung hỏi báo giá.");
+  });
+}
+
+function resetForm() {
+  document.getElementById("scenario").value = "switchgear_to_transformer";
+  document.getElementById("voltage").value = "24";
+  document.getElementById("cableType").value = "3C";
+  document.getElementById("conductor").value = "Cu";
+  document.getElementById("section").value = "240";
+  document.getElementById("insulation").value = "XLPE";
+  document.getElementById("screen").value = "CuTape";
+  document.getElementById("endA").value = "indoor_switchgear";
+  document.getElementById("endB").value = "transformer_cable_box";
+  document.getElementById("lugHole").value = "M12";
+  document.getElementById("lugType").value = "compression";
+  document.getElementById("terminationTech").value = "heat";
+  document.getElementById("environment").value = "normal";
+  document.getElementById("qty").value = "1";
+  calculate();
+}
+
+function autoScenarioDefaults() {
+  const scenario = val("scenario");
+  if (scenario === "switchgear_to_transformer") {
+    document.getElementById("endA").value = "indoor_switchgear";
+    document.getElementById("endB").value = "transformer_cable_box";
+  }
+  if (scenario === "pole_to_switchgear") {
+    document.getElementById("endA").value = "outdoor_pole";
+    document.getElementById("endB").value = "indoor_switchgear";
+  }
+  if (scenario === "transformer_to_switchgear") {
+    document.getElementById("endA").value = "transformer_cable_box";
+    document.getElementById("endB").value = "indoor_switchgear";
+  }
+  if (scenario === "rmU_loop") {
+    document.getElementById("endA").value = "rmu_elbow";
+    document.getElementById("endB").value = "rmu_elbow";
+  }
+  calculate();
+}
+
+document.getElementById("scenario").addEventListener("change", autoScenarioDefaults);
+document.querySelectorAll("select,input").forEach(el => {
+  if (el.id !== "scenario") el.addEventListener("change", calculate);
+  if (el.type === "number") el.addEventListener("input", calculate);
+});
+
+calculate();
+</script>
+</body>
+</html>
